@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Text, Html } from '@react-three/drei';
+import { Play, Sparkles, Users, Globe, ChevronRight, RotateCcw, User } from 'lucide-react';
+import BoomerangVideoBg from './BoomerangVideoBg';
 import './App.css';
+
+const BG_VIDEO =
+  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260511_131941_d136af49-e243-493a-be14-6ff3f24e09e6.mp4';
 
 // --- CONSTANTS ---
 const DISTRICTS = [
@@ -171,32 +176,41 @@ export default function App() {
   });
   const [selectedShopToPlace, setSelectedShopToPlace] = useState(null);
 
+  // LOBBY / SETUP STATE
+  const [gameMode, setGameMode] = useState(null);
+  const [playerName, setPlayerName] = useState('');
+  const [roomCode, setRoomCode] = useState('');
+
   const tiles = Array.from({ length: 85 }, (_, i) => i + 1);
 
   // --- GAME LOGIC ---
-  const startGame = () => {
-    const initialPlayers = Array.from({ length: gameState.numPlayers }, (_, i) => ({
-      id: i + 1, name: `Người chơi ${i + 1}`, color: PLAYER_COLORS[i],
-      money: 50000, shops: []
-    }));
-    
-    let deck = Array.from({ length: 85 }, (_, i) => i + 1);
-    const rules = DEAL_RULES[gameState.numPlayers][1];
-    const drawn = getRandomElements(deck, rules.dealTiles);
-    deck = deck.filter(t => !drawn.includes(t));
+  const handleStartGame = () => {
+    if (gameMode === 'local' && gameState.numPlayers) {
+      const initialPlayers = Array.from({ length: gameState.numPlayers }, (_, i) => ({
+        id: i + 1, name: `Người chơi ${i + 1}`, color: PLAYER_COLORS[i],
+        money: 50000, shops: []
+      }));
+      
+      let deck = Array.from({ length: 85 }, (_, i) => i + 1);
+      const rules = DEAL_RULES[gameState.numPlayers][1];
+      const drawn = getRandomElements(deck, rules.dealTiles);
+      deck = deck.filter(t => !drawn.includes(t));
 
-    setGameState({
-      ...gameState,
-      gameStage: 'PLAYING',
-      players: initialPlayers,
-      round: 1, phase: 1,
-      availableTilesDeck: deck,
-      tileOwnership: {}, tileShops: {},
-      activePlayerTurn: initialPlayers[0].id,
-      drawnCards: drawn,
-      tradeProposal: null,
-      incomeReport: null
-    });
+      setGameState({
+        ...gameState,
+        gameStage: 'PLAYING',
+        players: initialPlayers,
+        round: 1, phase: 1,
+        availableTilesDeck: deck,
+        tileOwnership: {}, tileShops: {},
+        activePlayerTurn: initialPlayers[0].id,
+        drawnCards: drawn,
+        tradeProposal: null,
+        incomeReport: null
+      });
+    } else if (gameMode === 'online' && playerName && roomCode) {
+      alert("Chế độ Online đã được tắt để tối ưu (Theo yêu cầu). Vui lòng chọn Local!");
+    }
   };
 
   const startPhase1ForNextPlayer = (currentPlayerId, currentDeck, stateToUpdate) => {
@@ -413,23 +427,173 @@ export default function App() {
   // --- RENDER ---
   if (gameState.gameStage === 'SETUP') {
     return (
-      <div className="app-container setup-screen">
-        <div className="setup-box overlay-panel-2d">
-          <h1>Chinatown Board Game</h1>
-          <p>Trải nghiệm chơi Local (Hotseat)</p>
-          <div style={{marginTop: 20}}>
-            <p>Chọn số lượng người chơi:</p>
-            <div className="setup-buttons">
-              {[3, 4, 5].map(num => (
-                <button key={num} className={`btn-select ${gameState.numPlayers === num ? 'active' : ''}`} onClick={() => setGameState({...gameState, numPlayers: num})}>
-                  {num} Người
-                </button>
-              ))}
+      <section className="relative w-full min-h-screen h-screen overflow-hidden bg-[#0c090a] text-white">
+        <BoomerangVideoBg src={BG_VIDEO} className="absolute inset-0 w-full h-full opacity-60 scale-105 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0c090a] via-transparent to-[#0c090a]/70 z-0 pointer-events-none" />
+
+        <nav className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 md:px-12 py-6">
+          <div className="flex flex-col items-start gap-0.5">
+            <span className="text-2xl md:text-3xl font-bold tracking-widest text-[#f1cd6b] uppercase" style={{ letterSpacing: '0.15em' }}>
+              Chinatown
+            </span>
+            <span className="text-[10px] uppercase tracking-widest text-white/40 font-medium">
+              New York 1965 / Board Game Adaptation
+            </span>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 bg-black/40 backdrop-blur-md rounded-full px-5 py-2 border border-white/10">
+            <Sparkles className="w-3.5 h-3.5 text-[#f1cd6b]" />
+            <span className="text-xs tracking-wider text-white/80 font-medium">
+              Chinatown vibe coded by <span className="text-[#f1cd6b] font-semibold">Tuan Hung</span>
+            </span>
+          </div>
+        </nav>
+
+        <div className="relative z-10 w-full h-full flex flex-col lg:flex-row items-center justify-between px-6 md:px-16 pt-28 pb-12 gap-8">
+          <div className="flex flex-col items-center lg:items-start text-center lg:text-left max-w-2xl justify-center h-full">
+            <h1
+              className="font-bold leading-[0.9] text-white text-[2.75rem] sm:text-5xl md:text-6xl lg:text-[5.5rem] uppercase tracking-tighter"
+              style={{ letterSpacing: '-0.04em' }}
+            >
+              Sự trỗi dậy của <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f1cd6b] via-[#f7e0a3] to-white">
+                Thương nhân
+              </span>
+            </h1>
+            <p className="mt-6 text-white/70 text-sm sm:text-base md:text-lg leading-relaxed max-w-md">
+              Mua đất, xây cửa hàng, và làm chủ các cuộc thương lượng cân não. Tiền tài hay sự sụp đổ đều phụ thuộc vào lời hứa của bạn.
+            </p>
+          </div>
+
+          <div className="w-full max-w-md bg-[#161213]/85 backdrop-blur-xl rounded-2xl p-6 md:p-8 border border-white/10 shadow-2xl shadow-black/80 flex flex-col justify-center">
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold tracking-wide text-[#f1cd6b]">Khởi động Phòng Máy</h3>
+              <p className="text-xs text-white/50 mt-1">Chọn phương thức thiết lập để tham gia bàn cờ thương mại.</p>
             </div>
-            <button className="btn-primary start-btn" onClick={startGame}>Bắt đầu Game</button>
+
+            {!gameMode ? (
+              <div className="flex flex-col gap-4 animate-fadeIn">
+                <button
+                  onClick={() => setGameMode('local')}
+                  className="group flex items-center justify-between p-4 bg-white/5 hover:bg-[#802329]/30 border border-white/10 hover:border-[#802329]/60 rounded-xl transition-all duration-300 text-left"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-white/5 group-hover:bg-[#802329]/50 text-white group-hover:text-[#f1cd6b] transition-colors">
+                      <Users className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-sm tracking-wide">Chơi Local (Hotseat)</h4>
+                      <p className="text-xs text-white/50 mt-0.5">Nhiều người chơi chung trên một màn hình máy tính.</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-white/30 group-hover:text-[#f1cd6b] transition-colors" />
+                </button>
+
+                <button
+                  onClick={() => setGameMode('online')}
+                  className="group flex items-center justify-between p-4 bg-white/5 hover:bg-[#1a3a2a]/30 border border-white/10 hover:border-[#1a3a2a]/60 rounded-xl transition-all duration-300 text-left"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-white/5 group-hover:bg-[#1a3a2a]/50 text-white group-hover:text-[#85AB8B] transition-colors">
+                      <Globe className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-sm tracking-wide">Kết nối Trực tuyến</h4>
+                      <p className="text-xs text-white/50 mt-0.5">Tạo hoặc kết nối vào phòng chơi từ xa qua hệ thống Server mạng.</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-white/30 group-hover:text-[#85AB8B] transition-colors" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-5 animate-fadeIn">
+                <button 
+                  onClick={() => { setGameMode(null); setGameState({...gameState, numPlayers: null}); }}
+                  className="self-start flex items-center gap-1.5 text-xs text-white/40 hover:text-white transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" /> Quay lại chọn chế độ
+                </button>
+
+                {gameMode === 'local' && (
+                  <div className="space-y-4">
+                    <label className="text-xs uppercase tracking-widest text-white/60 font-semibold">Chọn số lượng thương nhân:</label>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[3, 4, 5].map((num) => (
+                        <button
+                          key={num}
+                          onClick={() => setGameState({...gameState, numPlayers: num})}
+                          className={`py-3 rounded-xl font-bold border transition-all duration-300 text-sm ${
+                            gameState.numPlayers === num
+                              ? 'bg-[#802329] border-[#802329] text-white shadow-lg shadow-[#802329]/40 scale-[1.02]'
+                              : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/80'
+                          }`}
+                        >
+                          {num} Người
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {gameMode === 'online' && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-xs uppercase tracking-widest text-white/60 font-semibold flex items-center gap-1.5">
+                        <User className="w-3.5 h-3.5 text-[#85AB8B]" /> Danh tính thương nhân:
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Nhập tên của bạn..."
+                        value={playerName}
+                        onChange={(e) => setPlayerName(e.target.value)}
+                        className="w-full bg-black/40 border border-white/10 focus:border-[#1a3a2a] focus:ring-1 focus:ring-[#1a3a2a] rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 outline-none transition-all"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-xs uppercase tracking-widest text-white/60 font-semibold flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5 text-[#85AB8B]" /> Mã số phòng (Room ID):
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Nhập mã phòng ví dụ: 6666661"
+                        value={roomCode}
+                        onChange={(e) => setRoomCode(e.target.value)}
+                        className="w-full bg-black/40 border border-white/10 focus:border-[#1a3a2a] focus:ring-1 focus:ring-[#1a3a2a] rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 outline-none transition-all"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={handleStartGame}
+                  disabled={
+                    (gameMode === 'local' && !gameState.numPlayers) ||
+                    (gameMode === 'online' && (!playerName || !roomCode))
+                  }
+                  className={`w-full py-4 rounded-xl font-bold uppercase tracking-widest text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-lg ${
+                    (gameMode === 'local' && gameState.numPlayers)
+                      ? 'bg-[#802329] hover:bg-[#962b32] text-white shadow-[#802329]/30 active:scale-[0.99]'
+                      : (gameMode === 'online' && playerName && roomCode)
+                      ? 'bg-[#336443] hover:bg-[#3d754f] text-white shadow-[#336443]/30 active:scale-[0.99]'
+                      : 'bg-white/5 border border-white/5 text-white/20 cursor-not-allowed'
+                  }`}
+                >
+                  <Play className="w-4 h-4 fill-current" /> Bắt đầu trò chơi
+                </button>
+              </div>
+            )}
           </div>
         </div>
-      </div>
+
+        <div className="absolute left-6 md:left-12 bottom-6 z-10 hidden sm:flex flex-col gap-1 pointer-events-none">
+          <div className="flex items-center gap-1.5 text-white/40">
+            <span className="text-[10px] font-semibold uppercase tracking-widest">
+              Engine Version 3.4.1 / R3F Powered
+            </span>
+          </div>
+        </div>
+      </section>
     );
   }
 
