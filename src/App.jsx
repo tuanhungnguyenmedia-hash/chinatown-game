@@ -414,7 +414,7 @@ export default function App() {
   if (gameState.gameStage === 'SETUP') {
     return (
       <div className="app-container setup-screen">
-        <div className="setup-box 2d-overlay-panel">
+        <div className="setup-box overlay-panel-2d">
           <h1>Chinatown Board Game</h1>
           <p>Trải nghiệm chơi Local (Hotseat)</p>
           <div style={{marginTop: 20}}>
@@ -437,7 +437,7 @@ export default function App() {
     const sortedPlayers = [...gameState.players].sort((a, b) => b.money - a.money);
     return (
       <div className="app-container setup-screen">
-        <div className="setup-box 2d-overlay-panel">
+        <div className="setup-box overlay-panel-2d">
           <h1>KẾT THÚC TRÒ CHƠI</h1>
           <h2>Người chiến thắng: {sortedPlayers[0].name}</h2>
           <div className="leaderboard">
@@ -461,7 +461,7 @@ export default function App() {
         <header className="header"><h1>Chinatown</h1></header>
         
         <aside className="players-sidebar pointer-events-auto">
-          <div className="game-status-panel 2d-overlay-panel">
+          <div className="game-status-panel overlay-panel-2d">
             <div className="status-row">
               <span className="status-label">Vòng:</span>
               <span className="status-value">{gameState.round} / 6</span>
@@ -515,7 +515,7 @@ export default function App() {
           <div className="players-section">
             <div className="players-list">
               {gameState.players.map((player) => (
-                <div key={player.id} className="player-card 2d-overlay-panel">
+                <div key={player.id} className="player-card overlay-panel-2d">
                   <div className="player-card-inner">
                     <div className="player-header">
                       <div className="player-avatar" style={{background: player.color}}>
@@ -533,7 +533,7 @@ export default function App() {
                           return (
                             <div 
                               key={idx} 
-                              className={`shop-badge 2d-shop-mini ${isSelected ? 'selected' : ''}`}
+                              className={`shop-badge shop-mini-2d ${isSelected ? 'selected' : ''}`}
                               onClick={() => { 
                                 if (gameState.phase === 4) 
                                   setSelectedShopToPlace({ playerId: player.id, shopIndex: idx, shopName: shop }); 
@@ -585,7 +585,7 @@ export default function App() {
       {/* --- MODALS --- */}
       {gameState.phase === 1 && (
         <div id="phase1-modal" className="modal-overlay pointer-events-auto" style={{ display: gameState.drawnCards.length > 0 ? 'flex' : 'none' }}>
-          <div className="modal-content 2d-overlay-panel">
+          <div className="modal-content overlay-panel-2d">
             <h2>Lượt phát đất: {gameState.players.find(p => p.id === gameState.activePlayerTurn)?.name}</h2>
             <p style={{color: '#ffeb3b'}}>Hãy chọn loại bỏ <strong>{DEAL_RULES[gameState.numPlayers]?.[gameState.round]?.dealTiles - DEAL_RULES[gameState.numPlayers]?.[gameState.round]?.keepTiles}</strong> thẻ bài.</p>
             <div className="cards-selection-grid">
@@ -609,7 +609,7 @@ export default function App() {
       {/* TRADE MODAL */}
       {gameState.phase === 3 && (
         <div id="trade-modal" className="modal-overlay pointer-events-auto" style={{ display: 'none' }}>
-          <div className="modal-content 2d-overlay-panel trade-modal-content">
+          <div className="modal-content overlay-panel-2d trade-modal-content">
             <h2>Bảng Giao Dịch</h2>
             {gameState.tradeProposal === null ? (
               <div className="trade-drafting">
@@ -691,7 +691,7 @@ export default function App() {
 
       {gameState.phase === 6 && gameState.incomeReport && (
         <div className="modal-overlay pointer-events-auto" style={{ display: 'flex' }}>
-          <div className="modal-content 2d-overlay-panel">
+          <div className="modal-content overlay-panel-2d">
             <h2>Bảng Tổng Kết Thu Nhập Vòng {gameState.round}</h2>
             <div className="income-report-list">
               {gameState.players.map(p => (
